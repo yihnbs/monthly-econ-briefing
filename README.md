@@ -9,7 +9,7 @@
 | 단계 | 방법 | 자동 |
 |---|---|---|
 | 1. 지표 수집 | ECOS Open API로 최근 36개월을 매번 통째로 다시 받음 (잠정치 수정 반영) | ✅ 매달 22일 |
-| 2. 뉴스 수집 | 네이버 뉴스 검색 API로 4개 주제 기사의 제목·링크 저장 (키가 있을 때만, 없으면 건너뜀) | ✅ 매달 22일 |
+| 2. 뉴스 수집 | NAVER API HUB 뉴스 검색으로 4개 주제 기사의 제목·링크 저장 (키가 있을 때만, 없으면 건너뜀) | ✅ 매달 22일 |
 | 3. 화면 갱신 | `docs/data.json` 생성 → GitHub Pages | ✅ |
 | 4. 브리핑 작성 | 지표 변화를 기사 근거로 설명하고, 기사 수치와 ECOS 값을 대조 | ✍️ 직접 |
 
@@ -41,7 +41,7 @@ docs/                  대시보드 (GitHub Pages)
 
 ```bash
 export ECOS_API_KEY=...        # https://ecos.bok.or.kr/api 에서 발급
-export NAVER_CLIENT_ID=... NAVER_CLIENT_SECRET=...   # https://developers.naver.com
+export NAVER_CLIENT_ID=... NAVER_CLIENT_SECRET=...   # NAVER API HUB(네이버 클라우드) Application 인증 정보
 python scripts/fetch_ecos.py
 python scripts/fetch_news.py
 python scripts/build_site.py
@@ -54,4 +54,4 @@ python scripts/build_site.py
 2026년 11월 첫 버전은 BigQuery(`briefing` 데이터셋)에 지표와 뉴스 803건을 적재하고, Gemini 임베딩으로 질문별 관련 기사를 `VECTOR_SEARCH`해 근거를 골랐습니다. 공개 레포로 옮기면서 매달 자동으로 돌아가도록 수집 부분을 가볍게 바꿨습니다.
 
 ---
-자료: 한국은행 경제통계시스템(ECOS), 네이버 뉴스 검색 API
+자료: 한국은행 경제통계시스템(ECOS), NAVER API HUB 뉴스 검색

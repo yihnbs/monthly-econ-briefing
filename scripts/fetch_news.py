@@ -1,9 +1,11 @@
-"""네이버 뉴스 검색 API로 지표 관련 기사를 모아 data/news/YYYY-MM.json에 쌓는다.
+"""NAVER API HUB(네이버 클라우드 플랫폼)의 뉴스 검색 API로 지표 관련 기사를 모아 data/news/YYYY-MM.json에 쌓는다.
 
 저작권 때문에 기사 본문·요약은 저장하지 않고 제목·링크·날짜·주제만 저장한다.
 지난 35일 안의 기사만 모으고, 기사 날짜의 달 파일에 합친다(같은 링크는 한 번만).
 
 환경 변수: NAVER_CLIENT_ID, NAVER_CLIENT_SECRET (GitHub Secrets)
+  - NAVER API HUB > Application > 인증 정보의 Client ID / Client Secret
+  - 2026년부터 검색 API는 개발자센터(openapi.naver.com)에서 API HUB로 옮겨졌다
 """
 import datetime as dt
 import email.utils
@@ -32,8 +34,8 @@ def clean(t):
 def search(cid, secret, query, start):
     q = urllib.parse.urlencode({"query": query, "display": 100, "start": start, "sort": "date"})
     req = urllib.request.Request(
-        f"https://openapi.naver.com/v1/search/news.json?{q}",
-        headers={"X-Naver-Client-Id": cid, "X-Naver-Client-Secret": secret})
+        f"https://naverapihub.apigw.ntruss.com/search/v1/news?{q}",
+        headers={"X-NCP-APIGW-API-KEY-ID": cid, "X-NCP-APIGW-API-KEY": secret})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r).get("items", [])
 
