@@ -41,7 +41,8 @@ def search(cid, secret, query, start):
 def main():
     cid, secret = os.environ.get("NAVER_CLIENT_ID"), os.environ.get("NAVER_CLIENT_SECRET")
     if not (cid and secret):
-        sys.exit("NAVER_CLIENT_ID / NAVER_CLIENT_SECRET이 없어요. 저장소 Secrets에 넣어 주세요.")
+        print("네이버 키가 없어서 뉴스 수집은 건너뜀 (지표 갱신은 계속 진행)")
+        return
     since = dt.datetime.now(KST) - dt.timedelta(days=DAYS)
     found = {}
     for topic, queries in NEWS_TOPICS.items():
