@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>월간 경제지표 브리핑</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#111827;--ink2:#4b5563;--ink3:#9ca3af;--line:#e5e7eb;--accent:#1d4ed8;--up:#b91c1c;--down:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.55}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 64px}
+header h1{font-size:26px;margin:0}header p{color:var(--ink2);margin:6px 0 0;font-size:14px}
+h2{font-size:18px;margin:36px 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi .n{font-size:13px;color:var(--ink2)}.kpi .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0}
+.kpi .u{font-size:13px;color:var(--ink3);font-weight:500;margin-left:4px}.kpi .c{font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.up{color:var(--up)}.down{color:var(--down)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.chart h3{font-size:14px;margin:0 0 2px}.chart small{color:var(--ink3);font-size:12px}
+.chart canvas{width:100%!important;height:180px!important;margin-top:8px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:#eef2ff;color:var(--accent);margin-left:6px;vertical-align:1px}
+.tag.aux{background:#f3f4f6;color:var(--ink2)}
+.reports a,.news a{color:var(--accent);text-decoration:none}.reports a:hover,.news a:hover{text-decoration:underline}
+.reports li{margin:6px 0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+select,button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px}
+button.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.news{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px}
+.news li{list-style:none;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:10px}
+.news li:last-child{border:0}.news ul{margin:0;padding:0}
+.news .d{color:var(--ink3);font-variant-numeric:tabular-nums;min-width:86px}
+.note{color:var(--ink3);font-size:12px;margin-top:8px}
+footer{margin-top:48px;color:var(--ink3);font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>월간 경제지표 브리핑</h1>
+  <p>한국은행 ECOS 지표와 관련 뉴스를 매달 자동으로 모으고, 지표가 왜 움직였는지 정리합니다. <span id="updated"></span></p>
+</header>
+
+<section class="kpis" id="kpis"></section>
+
+<h2>브리핑</h2>
+<ul class="reports" id="reports"></ul>
+
+<h2>지표 흐름 <small style="font-weight:500;color:var(--ink3);font-size:13px">최근 24개월</small></h2>
+<div class="grid" id="charts"></div>
+<p class="note">보조 지표는 핵심 지표가 움직인 원인을 설명할 때 씁니다. 한국은행은 잠정치를 나중에 고치므로, 지난 달 값도 매번 최신 값으로 다시 받습니다.</p>
+
+<h2>관련 뉴스</h2>
+<div class="bar"><select id="month"></select><span id="topics"></span></div>
+<div class="news"><ul id="news"></ul></div>
+<p class="note">네이버 뉴스 검색 API로 모은 기사의 제목과 링크만 저장합니다. 본문은 각 언론사 페이지에서 확인해 주세요.</p>
+
+<footer>자료: 한국은행 경제통계시스템(ECOS), 네이버 뉴스 검색 · 만든 사람: <a href="https://github.com/yihnbs">석유빈</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(v,u)=>u==="원"?v.toLocaleString("ko-KR",{maximumFractionDigits:1}):v.toLocaleString("ko-KR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const chg=(p,l)=>p==null?`${l} -`:`${l} <b class="${p>0?"up":p<0?"down":""}">${p>0?"+":""}${p.toFixed(2)}%</b>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ym=s=>{const[y,m]=s.split("-");return `${y}년 ${+m}월`};
+fetch("data.json").then(r=>r.json()).then(D=>{
+  const core=D.series.filter(s=>s.core);
+  const last=core.map(s=>s.latest.month).sort().pop();
+  $("updated").textContent=last?`최신 지표: ${ym(last)}`:"";
+  $("kpis").innerHTML=core.map(s=>`<div class="kpi"><div class="n">${esc(s.name)} · ${ym(s.latest.month)}</div>
+    <div class="v">${fmt(s.latest.value,s.unit)}<span class="u">${esc(s.unit)}</span></div>
+    <div class="c">${chg(s.latest.mom,"전월 대비")} · ${chg(s.latest.yoy,"전년 동월 대비")}</div></div>`).join("");
+  $("reports").innerHTML=D.reports.length?D.reports.map(r=>`<li><a href="${esc(r.path)}">${esc(r.title)}</a></li>`).join("")
+    :'<li style="color:var(--ink3)">첫 브리핑을 준비하고 있어요.</li>';
+  D.series.forEach((s,i)=>{
+    const pts=s.points.slice(-24), box=document.createElement("div");box.className="chart";
+    box.innerHTML=`<h3>${esc(s.name)}<span class="tag ${s.core?"":"aux"}">${s.core?"핵심":"보조"}</span></h3><small>${esc(s.unit)}</small><canvas id="c${i}"></canvas>`;
+    $("charts").appendChild(box);
+    new Chart($("c"+i),{type:"line",data:{labels:pts.map(p=>p[0]),datasets:[{data:pts.map(p=>p[1]),borderColor:s.core?"#1d4ed8":"#6b7280",borderWidth:2,pointRadius:0,pointHitRadius:12,tension:.2}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:t=>ym(t[0].label),label:t=>`${fmt(t.parsed.y,s.unit)} ${s.unit}`}}},
+        scales:{x:{grid:{display:false},ticks:{maxTicksLimit:6,callback:function(v){const l=this.getLabelForValue(v);return l.slice(2).replace("-",".")},color:"#9ca3af",font:{size:11}}},
+                y:{grid:{color:"#f3f4f6"},ticks:{color:"#9ca3af",font:{size:11},maxTicksLimit:5}}}}});
+  });
+  const months=Object.keys(D.news).sort().reverse();
+  $("month").innerHTML=months.map(m=>`<option value="${m}">${ym(m)} (${D.news[m].length}건)</option>`).join("");
+  let topic="전체";
+  const draw=()=>{const items=(D.news[$("month").value]||[]).filter(x=>topic==="전체"||x.topic===topic).sort((a,b)=>b.date.localeCompare(a.date));
+    const topics=["전체",...new Set((D.news[$("month").value]||[]).map(x=>x.topic))];
+    $("topics").innerHTML=topics.map(t=>`<button class="${t===topic?"on":""}" data-t="${esc(t)}">${esc(t)}</button>`).join(" ");
+    $("topics").querySelectorAll("button").forEach(b=>b.onclick=()=>{topic=b.dataset.t;draw()});
+    $("news").innerHTML=items.slice(0,60).map(x=>`<li><span class="d">${esc(x.date)}</span><span><a href="${/^https?:\/\//.test(x.link)?esc(x.link):"#"}" target="_blank" rel="noopener">${esc(x.title)}</a> <span class="tag aux">${esc(x.topic)}</span></span></li>`).join("")
+      +(items.length>60?`<li style="color:var(--ink3)">최근 60건만 보여요 (전체 ${items.length}건)</li>`:"");};
+  $("month").onchange=()=>{topic="전체";draw()};
+  if(months.length)draw();
+});
+</script>
+</body>
+</html>

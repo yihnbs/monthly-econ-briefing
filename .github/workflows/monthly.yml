@@ -1,0 +1,41 @@
+name: 월간 지표·뉴스 갱신
+
+on:
+  schedule:
+    # 매달 22일 오전 10시(KST). 수출입물가·생산자물가가 대개 그 전에 발표된다.
+    - cron: "0 1 22 * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ECOS 지표 받기
+        env:
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
+        run: python scripts/fetch_ecos.py
+      - name: 뉴스 제목·링크 모으기
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+        run: python scripts/fetch_news.py
+      - name: 화면용 데이터 만들기
+        run: python scripts/build_site.py
+      - name: 바뀐 것만 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs
+          if git diff --cached --quiet; then
+            echo "바뀐 값 없음"
+          else
+            git commit -m "data: $(TZ=Asia/Seoul date +%Y-%m-%d) 지표·뉴스 자동 갱신"
+            git push
+          fi
