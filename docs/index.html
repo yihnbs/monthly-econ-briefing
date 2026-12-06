@@ -4,95 +4,283 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>월간 경제지표 브리핑</title>
+<meta name="description" content="한국은행 ECOS 지표와 관련 뉴스를 매달 자동으로 모아, 지표가 왜 움직였는지 정리합니다.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#111827;--ink2:#4b5563;--ink3:#9ca3af;--line:#e5e7eb;--accent:#1d4ed8;--up:#b91c1c;--down:#1d4ed8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.55}
-main{max-width:1080px;margin:0 auto;padding:32px 20px 64px}
-header h1{font-size:26px;margin:0}header p{color:var(--ink2);margin:6px 0 0;font-size:14px}
-h2{font-size:18px;margin:36px 0 12px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.kpi .n{font-size:13px;color:var(--ink2)}.kpi .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0}
-.kpi .u{font-size:13px;color:var(--ink3);font-weight:500;margin-left:4px}.kpi .c{font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink2)}
-.up{color:var(--up)}.down{color:var(--down)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
-.chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.chart h3{font-size:14px;margin:0 0 2px}.chart small{color:var(--ink3);font-size:12px}
-.chart canvas{width:100%!important;height:180px!important;margin-top:8px}
-.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:#eef2ff;color:var(--accent);margin-left:6px;vertical-align:1px}
-.tag.aux{background:#f3f4f6;color:var(--ink2)}
-.reports a,.news a{color:var(--accent);text-decoration:none}.reports a:hover,.news a:hover{text-decoration:underline}
-.reports li{margin:6px 0}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-select,button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px}
-button.on{border-color:var(--accent);color:var(--accent);font-weight:700}
-.news{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px}
-.news li{list-style:none;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:10px}
-.news li:last-child{border:0}.news ul{margin:0;padding:0}
-.news .d{color:var(--ink3);font-variant-numeric:tabular-nums;min-width:86px}
-.note{color:var(--ink3);font-size:12px;margin-top:8px}
-footer{margin-top:48px;color:var(--ink3);font-size:12px}
+:root{
+  color-scheme:light;
+  --bg:#f5f6f8;--surface:#ffffff;--surface-2:#f9fafb;--line:#e6e8ec;--grid:#f0f1f4;
+  --ink:#191919;--ink2:#555b66;--ink3:#8b919c;
+  --accent:#257de0;--accent-soft:#e8f1fc;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;
+  --up:#d63b3b;--down:#2667c9;
+  --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{color-scheme:dark;--bg:#111214;--surface:#191919;--surface-2:#1f2023;--line:#2c2e33;--grid:#25272b;
+    --ink:#efefef;--ink2:#b3b7bf;--ink3:#7d828c;--accent:#338ced;--accent-soft:#1b2a3d;
+    --s1:#338ced;--s2:#e76624;--s3:#00a888;--up:#f07070;--down:#6aa2f0}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;word-break:keep-all}
+main{max-width:1120px;margin:0 auto;padding:40px 20px 72px}
+.num{font-variant-numeric:tabular-nums}
+/* header */
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+h1{font-size:30px;line-height:1.25;margin:6px 0 6px;letter-spacing:-.02em}
+.lede{color:var(--ink2);margin:0;font-size:15px;max-width:640px}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:12px;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.pill b{color:var(--ink)}
+section{margin-top:36px}
+h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--ink3);font-size:13px;margin:0 0 14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.kpis{gap:8px}.kpi{padding:12px 12px 8px}.kpi .v{font-size:21px}.kpi .u{display:block;margin:0}.chg{font-size:12px;gap:4px;flex-direction:column}.kpi .n{font-size:12px}}
+.kpi{padding:16px 16px 12px;cursor:pointer;transition:border-color .15s,box-shadow .15s;text-align:left;font:inherit;color:inherit}
+.kpi:hover{border-color:var(--accent)}
+.kpi.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.kpi .n{font-size:13px;color:var(--ink2);display:flex;justify-content:space-between;gap:8px}
+.kpi .n span:last-child{color:var(--ink3)}
+.kpi .v{font-size:27px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
+.kpi .u{font-size:13px;font-weight:500;color:var(--ink3);margin-left:4px}
+.chg{display:flex;gap:10px;font-size:13px;color:var(--ink2);flex-wrap:wrap}
+.chg b{font-weight:700}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--ink3)}
+.spark{display:block;width:100%;height:36px;margin-top:8px}
+/* main chart */
+.panel{padding:18px 18px 12px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:13px;border:0;background:transparent;color:var(--ink2);padding:6px 11px;border-radius:7px;cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.headline{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 2px}
+.headline .big{font-size:22px;font-weight:800}
+.headline .small{font-size:13px;color:var(--ink3)}
+.chartwrap{position:relative;height:300px}
+.two{display:grid;grid-template-columns:3fr 2fr;gap:12px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:6px 0 4px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.note{color:var(--ink3);font-size:12px;margin:8px 0 0}
+/* table */
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
+thead th{color:var(--ink3);font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+td.cell{border-radius:6px}
+/* reports */
+.reports{padding:6px 18px}
+.reports a{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+.reports a:last-child{border:0}.reports a:hover{color:var(--accent)}
+.empty{color:var(--ink3);padding:14px 0;font-size:14px}
+/* news */
+.newsbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+select,input[type=search]{font:inherit;font-size:14px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+input[type=search]{flex:1;min-width:160px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:12px 18px 0}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:999px;padding:5px 11px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.chip small{opacity:.75;margin-left:3px}
+.news{list-style:none;margin:0;padding:6px 18px 10px}
+.news li{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.news li:last-child{border:0}
+.news .d{color:var(--ink3);font-size:12px}
+.news a{color:var(--ink);text-decoration:none}.news a:hover{color:var(--accent);text-decoration:underline}
+.news .t{font-size:11px;color:var(--ink3);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.more{display:block;margin:4px auto 14px;font:inherit;font-size:13px;color:var(--accent);background:none;border:0;cursor:pointer}
+footer{margin-top:56px;color:var(--ink3);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--ink2)}
 </style>
 </head>
 <body>
 <main>
-<header>
-  <h1>월간 경제지표 브리핑</h1>
-  <p>한국은행 ECOS 지표와 관련 뉴스를 매달 자동으로 모으고, 지표가 왜 움직였는지 정리합니다. <span id="updated"></span></p>
-</header>
+  <div class="top">
+    <div>
+      <div class="eyebrow">Monthly Economic Briefing</div>
+      <h1>월간 경제지표 브리핑</h1>
+      <p class="lede">한국은행 ECOS 지표와 관련 뉴스를 매달 자동으로 모으고, 지표가 <b>왜</b> 움직였는지 기사 근거로 정리합니다.</p>
+    </div>
+    <div class="meta" id="meta"></div>
+  </div>
 
-<section class="kpis" id="kpis"></section>
+  <div class="kpis" id="kpis" role="tablist" aria-label="지표 고르기"></div>
 
-<h2>브리핑</h2>
-<ul class="reports" id="reports"></ul>
+  <section>
+    <div class="card panel">
+      <div class="toolbar">
+        <div>
+          <h2 id="mainTitle">지표 흐름</h2>
+          <div class="headline"><span class="big num" id="mainValue"></span><span class="small" id="mainNote"></span></div>
+        </div>
+        <div class="seg" id="range" aria-label="기간">
+          <button data-n="12">1년</button><button data-n="24" class="on">2년</button><button data-n="36">3년</button>
+        </div>
+      </div>
+      <div class="chartwrap"><canvas id="main" aria-label="선택한 지표의 월별 추이"></canvas></div>
+      <p class="note">위 카드를 누르면 지표가 바뀌어요. 한국은행은 잠정치를 나중에 고치므로 지난 달 값도 매번 최신 값으로 다시 받습니다.</p>
+    </div>
+  </section>
 
-<h2>지표 흐름 <small style="font-weight:500;color:var(--ink3);font-size:13px">최근 24개월</small></h2>
-<div class="grid" id="charts"></div>
-<p class="note">보조 지표는 핵심 지표가 움직인 원인을 설명할 때 씁니다. 한국은행은 잠정치를 나중에 고치므로, 지난 달 값도 매번 최신 값으로 다시 받습니다.</p>
+  <section class="two">
+    <div class="card panel">
+      <h2>같은 출발점에서 비교</h2>
+      <p class="sub" id="cmpSub">기간 첫 달을 100으로 맞춘 값 · 단위가 달라도 움직임을 비교할 수 있어요</p>
+      <div class="legend" id="cmpLegend"></div>
+      <div class="chartwrap" style="height:260px"><canvas id="cmp" aria-label="환율·수입물가·두바이유 지수화 비교"></canvas></div>
+    </div>
+    <div class="card panel">
+      <h2>브리핑</h2>
+      <p class="sub">지표가 왜 움직였는지 기사 근거와 함께 정리한 글</p>
+      <div class="reports" id="reports" style="padding:0"></div>
+    </div>
+  </section>
 
-<h2>관련 뉴스</h2>
-<div class="bar"><select id="month"></select><span id="topics"></span></div>
-<div class="news"><ul id="news"></ul></div>
-<p class="note">네이버 뉴스 검색 API로 모은 기사의 제목과 링크만 저장합니다. 본문은 각 언론사 페이지에서 확인해 주세요.</p>
+  <section>
+    <h2>전월 대비 변화</h2>
+    <p class="sub">최근 12개월 · <span class="up">▲ 상승</span> <span class="down">▼ 하락</span> (%)</p>
+    <div class="card tablewrap"><table id="table"></table></div>
+  </section>
 
-<footer>자료: 한국은행 경제통계시스템(ECOS), 네이버 뉴스 검색 · 만든 사람: <a href="https://github.com/yihnbs">석유빈</a></footer>
+  <section>
+    <h2>관련 뉴스</h2>
+    <p class="sub">네이버 뉴스 검색 API로 모은 기사 제목과 링크만 저장합니다. 본문은 언론사 페이지에서 확인해 주세요.</p>
+    <div class="card">
+      <div class="newsbar">
+        <select id="month" aria-label="월"></select>
+        <input type="search" id="q" placeholder="제목에서 찾기 (예: 유가, 반도체)" aria-label="제목 검색">
+      </div>
+      <div class="chips" id="topics"></div>
+      <ul class="news" id="news"></ul>
+      <button class="more" id="more" hidden>더 보기</button>
+    </div>
+  </section>
+
+  <footer>
+    <span>자료: 한국은행 경제통계시스템(ECOS), 네이버 뉴스 검색 · 매달 22일 GitHub Actions로 자동 갱신</span>
+    <span><a href="https://github.com/yihnbs/monthly-econ-briefing">GitHub</a> · 만든 사람 <a href="https://github.com/yihnbs">석유빈</a></span>
+  </footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const fmt=(v,u)=>u==="원"?v.toLocaleString("ko-KR",{maximumFractionDigits:1}):v.toLocaleString("ko-KR",{minimumFractionDigits:2,maximumFractionDigits:2});
-const chg=(p,l)=>p==null?`${l} -`:`${l} <b class="${p>0?"up":p<0?"down":""}">${p>0?"+":""}${p.toFixed(2)}%</b>`;
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ym=s=>{const[y,m]=s.split("-");return `${y}년 ${+m}월`};
+const ymShort=s=>`${s.slice(2,4)}.${s.slice(5)}`;
+const fmt=(v,u)=>u==="원"?v.toLocaleString("ko-KR",{maximumFractionDigits:1}):v.toLocaleString("ko-KR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pc=(a,b)=>b?((a/b-1)*100):null;
+const arrow=p=>p==null?'<span class="flat">-</span>':`<b class="${p>0.005?"up":p<-0.005?"down":"flat"}">${p>0.005?"▲":p<-0.005?"▼":"–"} ${Math.abs(p).toFixed(2)}%</b>`;
+const SHORT={fx:"환율",export_price:"수출물가",import_price:"수입물가",ppi:"생산자물가",dubai:"두바이유",ppi_agri:"PPI 농림수산",ppi_util:"PPI 전력·가스"};
+
+Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;
+Chart.defaults.color=css("--ink3");
+const crosshair={id:"crosshair",afterDatasetsDraw(c){const a=c.tooltip?.getActiveElements?.();if(!a||!a.length)return;
+  const x=a[0].element.x,{top,bottom}=c.chartArea,g=c.ctx;g.save();g.strokeStyle=css("--ink3");g.lineWidth=1;g.setLineDash([3,3]);
+  g.beginPath();g.moveTo(x,top);g.lineTo(x,bottom);g.stroke();g.restore();}};
+
+function spark(points,color){
+  const v=points.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),w=200,h=36,pad=3;
+  const xy=v.map((y,i)=>[pad+i*(w-2*pad)/(v.length-1||1),h-pad-(mx===mn?.5:(y-mn)/(mx-mn))*(h-2*pad)]);
+  const d=xy.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");const l=xy[xy.length-1];
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${l[0]}" cy="${l[1]}" r="3" fill="${color}"/></svg>`;
+}
+
 fetch("data.json").then(r=>r.json()).then(D=>{
+  const S=Object.fromEntries(D.series.map(s=>[s.id,s]));
   const core=D.series.filter(s=>s.core);
-  const last=core.map(s=>s.latest.month).sort().pop();
-  $("updated").textContent=last?`최신 지표: ${ym(last)}`:"";
-  $("kpis").innerHTML=core.map(s=>`<div class="kpi"><div class="n">${esc(s.name)} · ${ym(s.latest.month)}</div>
-    <div class="v">${fmt(s.latest.value,s.unit)}<span class="u">${esc(s.unit)}</span></div>
-    <div class="c">${chg(s.latest.mom,"전월 대비")} · ${chg(s.latest.yoy,"전년 동월 대비")}</div></div>`).join("");
-  $("reports").innerHTML=D.reports.length?D.reports.map(r=>`<li><a href="${esc(r.path)}">${esc(r.title)}</a></li>`).join("")
-    :'<li style="color:var(--ink3)">첫 브리핑을 준비하고 있어요.</li>';
-  D.series.forEach((s,i)=>{
-    const pts=s.points.slice(-24), box=document.createElement("div");box.className="chart";
-    box.innerHTML=`<h3>${esc(s.name)}<span class="tag ${s.core?"":"aux"}">${s.core?"핵심":"보조"}</span></h3><small>${esc(s.unit)}</small><canvas id="c${i}"></canvas>`;
-    $("charts").appendChild(box);
-    new Chart($("c"+i),{type:"line",data:{labels:pts.map(p=>p[0]),datasets:[{data:pts.map(p=>p[1]),borderColor:s.core?"#1d4ed8":"#6b7280",borderWidth:2,pointRadius:0,pointHitRadius:12,tension:.2}]},
-      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:t=>ym(t[0].label),label:t=>`${fmt(t.parsed.y,s.unit)} ${s.unit}`}}},
-        scales:{x:{grid:{display:false},ticks:{maxTicksLimit:6,callback:function(v){const l=this.getLabelForValue(v);return l.slice(2).replace("-",".")},color:"#9ca3af",font:{size:11}}},
-                y:{grid:{color:"#f3f4f6"},ticks:{color:"#9ca3af",font:{size:11},maxTicksLimit:5}}}}});
-  });
-  const months=Object.keys(D.news).sort().reverse();
-  $("month").innerHTML=months.map(m=>`<option value="${m}">${ym(m)} (${D.news[m].length}건)</option>`).join("");
-  let topic="전체";
-  const draw=()=>{const items=(D.news[$("month").value]||[]).filter(x=>topic==="전체"||x.topic===topic).sort((a,b)=>b.date.localeCompare(a.date));
-    const topics=["전체",...new Set((D.news[$("month").value]||[]).map(x=>x.topic))];
-    $("topics").innerHTML=topics.map(t=>`<button class="${t===topic?"on":""}" data-t="${esc(t)}">${esc(t)}</button>`).join(" ");
-    $("topics").querySelectorAll("button").forEach(b=>b.onclick=()=>{topic=b.dataset.t;draw()});
-    $("news").innerHTML=items.slice(0,60).map(x=>`<li><span class="d">${esc(x.date)}</span><span><a href="${/^https?:\/\//.test(x.link)?esc(x.link):"#"}" target="_blank" rel="noopener">${esc(x.title)}</a> <span class="tag aux">${esc(x.topic)}</span></span></li>`).join("")
-      +(items.length>60?`<li style="color:var(--ink3)">최근 60건만 보여요 (전체 ${items.length}건)</li>`:"");};
-  $("month").onchange=()=>{topic="전체";draw()};
-  if(months.length)draw();
+  let sel=core[0]?.id, range=24;
+
+  // meta pills
+  const latest=core.map(s=>s.latest.month).sort().pop();
+  const newsN=Object.values(D.news).reduce((a,b)=>a+b.length,0);
+  const now=new Date(),next=new Date(now.getFullYear(),now.getMonth()+(now.getDate()>=22?1:0),22);
+  $("meta").innerHTML=`<span class="pill">최신 지표 <b>${latest?ym(latest):"-"}</b></span><span class="pill">뉴스 <b>${newsN.toLocaleString()}건</b></span><span class="pill">다음 자동 갱신 <b>${next.getMonth()+1}월 22일</b></span>`;
+
+  // KPI cards
+  function drawKpis(){
+    $("kpis").innerHTML=core.map(s=>`<button class="card kpi ${s.id===sel?"on":""}" role="tab" aria-selected="${s.id===sel}" data-id="${s.id}">
+      <div class="n"><span>${esc(SHORT[s.id]||s.name)}</span><span>${ym(s.latest.month)}</span></div>
+      <div class="v num">${fmt(s.latest.value,s.unit)}<span class="u">${esc(s.unit)}</span></div>
+      <div class="chg num"><span>전월 ${arrow(s.latest.mom)}</span><span>전년 ${arrow(s.latest.yoy)}</span></div>
+      ${spark(s.points.slice(-12),css("--accent"))}</button>`).join("");
+    $("kpis").querySelectorAll(".kpi").forEach(b=>b.onclick=()=>{sel=b.dataset.id;drawKpis();drawMain()});
+  }
+
+  // main chart
+  let main;
+  function drawMain(){
+    const s=S[sel],pts=s.points.slice(-range),first=pts[0],last=pts[pts.length-1];
+    $("mainTitle").textContent=s.name;
+    $("mainValue").textContent=`${fmt(last[1],s.unit)} ${s.unit}`;
+    const ch=pc(last[1],first[1]);
+    $("mainNote").innerHTML=`${ym(last[0])} · ${ym(first[0])} 대비 ${arrow(ch)}`;
+    const ctx=$("main").getContext("2d"),grad=ctx.createLinearGradient(0,0,0,300);
+    grad.addColorStop(0,css("--accent")+"33");grad.addColorStop(1,css("--accent")+"00");
+    const cfg={type:"line",data:{labels:pts.map(p=>p[0]),datasets:[{data:pts.map(p=>p[1]),borderColor:css("--accent"),backgroundColor:grad,fill:true,borderWidth:2,pointRadius:pts.map((_,i)=>i===pts.length-1?4:0),pointBackgroundColor:css("--accent"),pointBorderColor:css("--surface"),pointBorderWidth:2,pointHoverRadius:5,tension:.25}]},
+      options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},animation:{duration:300},
+        plugins:{legend:{display:false},tooltip:{displayColors:false,backgroundColor:css("--ink"),titleColor:css("--surface"),bodyColor:css("--surface"),padding:10,
+          callbacks:{title:t=>ym(t[0].label),label:t=>{const i=t.dataIndex,p=i?pc(t.parsed.y,pts[i-1][1]):null;return [`${fmt(t.parsed.y,s.unit)} ${s.unit}`,p==null?"":`전월 대비 ${p>0?"+":""}${p.toFixed(2)}%`]}}}},
+        scales:{x:{grid:{display:false},border:{display:false},ticks:{maxTicksLimit:8,callback(v){return ymShort(this.getLabelForValue(v))}}},
+                y:{grid:{color:css("--grid")},border:{display:false},ticks:{maxTicksLimit:5,callback:v=>fmt(v,s.unit)}}}},plugins:[crosshair]};
+    if(main)main.destroy();main=new Chart($("main"),cfg);
+  }
+  $("range").querySelectorAll("button").forEach(b=>b.onclick=()=>{range=+b.dataset.n;$("range").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));drawMain();drawCmp()});
+
+  // indexed comparison (max 3 series)
+  let cmp;
+  function drawCmp(){
+    const ids=["fx","import_price","dubai"].filter(i=>S[i]),cols=[css("--s1"),css("--s2"),css("--s3")];
+    const months=[...new Set(ids.flatMap(i=>S[i].points.map(p=>p[0])))].sort().slice(-range);
+    const ds=ids.map((id,k)=>{const m=Object.fromEntries(S[id].points),base=m[months.find(x=>m[x]!=null)];
+      return{label:SHORT[id],data:months.map(x=>m[x]!=null?+(m[x]/base*100).toFixed(1):null),borderColor:cols[k],borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.25,spanGaps:true}});
+    $("cmpSub").textContent=`${ym(months[0])}을 100으로 맞춘 값 · 단위가 달라도 움직임을 비교할 수 있어요`;
+    $("cmpLegend").innerHTML=ds.map(d=>{const v=d.data.filter(x=>x!=null).pop();return `<span><i style="background:${d.borderColor}"></i>${esc(d.label)} <b class="num">${v}</b></span>`}).join("");
+    if(cmp)cmp.destroy();
+    cmp=new Chart($("cmp"),{type:"line",data:{labels:months,datasets:ds},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},animation:{duration:300},
+      plugins:{legend:{display:false},tooltip:{backgroundColor:css("--ink"),titleColor:css("--surface"),bodyColor:css("--surface"),padding:10,boxPadding:4,
+        callbacks:{title:t=>ym(t[0].label),label:t=>` ${t.dataset.label} ${t.parsed.y}`}}},
+      scales:{x:{grid:{display:false},border:{display:false},ticks:{maxTicksLimit:6,callback(v){return ymShort(this.getLabelForValue(v))}}},
+              y:{grid:{color:css("--grid")},border:{display:false},ticks:{maxTicksLimit:5}}}},plugins:[crosshair]});
+  }
+
+  // MoM table
+  function drawTable(){
+    const months=[...new Set(core.flatMap(s=>s.points.map(p=>p[0])))].sort().slice(-12);
+    const max=Math.max(...core.flatMap(s=>{const m=Object.fromEntries(s.points);return months.map((x,i)=>{const prev=s.points.find((p,j)=>s.points[j+1]?.[0]===x);return prev&&m[x]?Math.abs(pc(m[x],prev[1])):0})}))||1;
+    const cell=(s,x)=>{const i=s.points.findIndex(p=>p[0]===x);if(i<1)return '<td class="flat">-</td>';const p=pc(s.points[i][1],s.points[i-1][1]);
+      const a=Math.min(Math.abs(p)/max,1)*.35,bg=p>0?`rgba(214,59,59,${a})`:p<0?`rgba(38,103,201,${a})`:"transparent";
+      const z=Math.abs(p)<0.05;return `<td class="num" style="background:${z?"transparent":bg}" title="${esc(s.name)} ${ym(x)}">${z?"– 0.0":(p>0?"▲ ":"▼ ")+Math.abs(p).toFixed(1)}</td>`};
+    $("table").innerHTML=`<thead><tr><th>지표</th>${months.map(x=>`<th>${ymShort(x)}</th>`).join("")}</tr></thead><tbody>${core.map(s=>`<tr><td>${esc(SHORT[s.id])}</td>${months.map(x=>cell(s,x)).join("")}</tr>`).join("")}</tbody>`;
+  }
+
+  // reports
+  $("reports").innerHTML=D.reports.length?D.reports.map(r=>`<a href="${esc(r.path)}"><span>${esc(r.title)}</span><span style="color:var(--ink3)">→</span></a>`).join("")
+    :'<p class="empty">첫 브리핑을 준비하고 있어요. 매달 지표가 갱신되면 기사 근거와 함께 정리해 올립니다.</p>';
+
+  // news
+  const months=Object.keys(D.news).sort().reverse();let topic="전체",shown=30;
+  $("month").innerHTML=months.map(m=>`<option value="${m}">${ym(m)} · ${D.news[m].length}건</option>`).join("");
+  function drawNews(){
+    const all=D.news[$("month").value]||[],q=$("q").value.trim().toLowerCase();
+    const counts={};all.forEach(x=>counts[x.topic]=(counts[x.topic]||0)+1);
+    $("topics").innerHTML=["전체",...Object.keys(counts)].map(t=>`<button class="chip ${t===topic?"on":""}" data-t="${esc(t)}">${esc(t)}<small>${t==="전체"?all.length:counts[t]}</small></button>`).join("");
+    $("topics").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{topic=b.dataset.t;shown=30;drawNews()});
+    const items=all.filter(x=>(topic==="전체"||x.topic===topic)&&(!q||x.title.toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
+    $("news").innerHTML=items.length?items.slice(0,shown).map(x=>`<li><span class="d num">${esc(x.date.slice(5).replace("-","."))}</span><a href="${/^https?:\/\//.test(x.link)?esc(x.link):"#"}" target="_blank" rel="noopener">${esc(x.title)}</a><span class="t">${esc(x.topic)}</span></li>`).join("")
+      :'<li style="display:block;color:var(--ink3)">찾는 기사가 없어요.</li>';
+    $("more").hidden=items.length<=shown;$("more").textContent=`더 보기 (${items.length-shown}건 남음)`;
+  }
+  $("more").onclick=()=>{shown+=30;drawNews()};
+  $("month").onchange=()=>{topic="전체";shown=30;drawNews()};
+  $("q").oninput=()=>{shown=30;drawNews()};
+
+  drawKpis();drawMain();drawCmp();drawTable();if(months.length)drawNews();
 });
 </script>
 </body>
