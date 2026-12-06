@@ -92,15 +92,30 @@ input[type=search]{flex:1;min-width:160px}
 .timeline{padding:6px 18px 0}
 .timeline .cap{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-bottom:4px}
 .timeline .cap button{font:inherit;font-size:12px;color:var(--accent);background:none;border:0;cursor:pointer;padding:0}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:14px 18px 6px}
-.ncard{display:flex;flex-direction:column;gap:8px;min-height:132px;padding:14px 14px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s;position:relative;overflow:hidden}
-.ncard:hover{border-color:var(--accent);transform:translateY(-1px)}
-.ncard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tc)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;padding:14px 18px 6px}
+.grpnote{padding:12px 18px 0;font-size:12px;color:var(--ink3)}
+.gallery{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--accent) 5%,transparent));border-radius:0 0 var(--radius) var(--radius)}
+.ncard{--sh:color-mix(in srgb,var(--tc) 22%,transparent);display:flex;flex-direction:column;gap:9px;min-height:140px;padding:16px 16px 13px;border:1px solid color-mix(in srgb,var(--tc) 14%,var(--line));border-radius:16px;
+  background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--tc) 13%,transparent) 0%,transparent 55%),linear-gradient(165deg,var(--surface) 30%,color-mix(in srgb,var(--tc) 6%,var(--surface)) 100%);
+  color:var(--ink);position:relative;box-shadow:0 1px 2px rgba(16,24,40,.05),0 10px 24px -14px var(--sh);transition:transform .2s,box-shadow .2s}
+.ncard:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(16,24,40,.06),0 18px 34px -16px color-mix(in srgb,var(--tc) 40%,transparent)}
+.ncard.stack{box-shadow:0 1px 2px rgba(16,24,40,.05),0 10px 24px -14px var(--sh),0 6px 0 -3px var(--surface),0 6px 0 -2px color-mix(in srgb,var(--tc) 18%,var(--line)),0 12px 0 -6px var(--surface),0 12px 0 -5px color-mix(in srgb,var(--tc) 12%,var(--line));margin-bottom:10px}
+.ncard .hit{position:absolute;inset:0;border-radius:inherit;z-index:1}
 .ncard .top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink3)}
 .ncard .top b{color:var(--ink2);font-weight:700}
 .ncard .ti{font-size:15px;font-weight:700;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.ncard .tg{margin-top:auto;font-size:11px;color:var(--ink2);display:flex;align-items:center;gap:6px}
-.ncard .tg i{width:8px;height:8px;border-radius:50%;background:var(--tc)}
+.ncard .ft{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ncard .tg{font-size:11px;font-weight:700;color:color-mix(in srgb,var(--tc) 75%,var(--ink));background:color-mix(in srgb,var(--tc) 12%,transparent);border-radius:999px;padding:3px 9px 3px 8px;display:inline-flex;align-items:center;gap:5px}
+.ncard .tg i{width:6px;height:6px;border-radius:50%;background:var(--tc)}
+.ncard .sim{position:relative;z-index:2;font:inherit;font-size:11.5px;font-weight:700;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.ncard .sim:hover{color:var(--accent);border-color:var(--accent)}
+.ncard .sims{position:absolute;left:-1px;right:-1px;top:calc(100% - 6px);z-index:6;display:none;flex-direction:column;gap:2px;padding:8px;background:var(--surface);border:1px solid color-mix(in srgb,var(--tc) 25%,var(--line));border-radius:0 0 16px 16px;box-shadow:0 18px 34px -12px rgba(16,24,40,.25)}
+.ncard.open{z-index:5}
+.ncard.open .sims{display:flex}
+.ncard .sims a{display:flex;gap:8px;font-size:12.5px;line-height:1.4;color:var(--ink2);text-decoration:none;padding:4px 6px;border-radius:8px}
+.ncard .sims a:hover{background:color-mix(in srgb,var(--tc) 10%,transparent);color:var(--ink)}
+.ncard .sims a b{flex:none;width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink3);font-weight:600}
+.ncard .sims a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .chip.on i{box-shadow:0 0 0 2px #fff}
 /* report reader */
@@ -186,6 +201,7 @@ footer a{color:var(--ink2)}
       <div class="chips" id="topics"></div>
       <div class="timeline"><div class="cap"><span id="tlCap">날짜별 기사 수 · 막대를 누르면 그날 기사만 보여요</span><button id="tlReset" hidden>전체 기간 보기</button></div>
         <div style="position:relative;height:90px"><canvas id="tl" aria-label="날짜별 기사 수"></canvas></div></div>
+      <div class="grpnote" id="grpNote"></div>
       <div class="gallery" id="news"></div>
       <button class="more" id="more" hidden>더 보기</button>
     </div>
@@ -324,17 +340,35 @@ fetch("data.json").then(r=>r.json()).then(D=>{
         onHover:(e,els)=>{e.native.target.style.cursor=els.length?"pointer":"default"}}};
     if(tl)tl.destroy();tl=new Chart($("tl"),cfg);
     $("tlReset").hidden=!day;$("tlCap").textContent=day?`${+day.slice(5,7)}월 ${+day.slice(8)}일 기사만 보는 중`:"날짜별 기사 수 · 막대를 누르면 그날 기사만 보여요";}
+  // 비슷한 기사 묶기: 같은 주제·하루 안에서 제목이 많이 겹치면(글자 2개 단위 + 같은 숫자) 한 묶음
+  const _norm=t=>t.replace(/\[[^\]]*\]/g," ").replace(/(\d),(\d)/g,"$1$2").replace(/[^0-9A-Za-z가-힣.]/g,"");
+  const _bi=s=>{const r=new Set();for(let i=0;i<s.length-1;i++)r.add(s.slice(i,i+2));return r};
+  const _nums=t=>new Set(t.replace(/(\d),(\d)/g,"$1$2").match(/\d{3,}(\.\d)?/g)||[]);
+  const _jac=(a,b)=>{let n=0;for(const x of a)if(b.has(x))n++;return n/(a.size+b.size-n||1)};
+  function groupSimilar(items){const gs=[];
+    for(const x of items){const o={x,b:_bi(_norm(x.title)),n:_nums(x.title),t:+new Date(x.date)};let best=null,bs=0;
+      for(const g of gs){if(g.topic!==x.topic)continue;let ok=0;
+        for(const A of g.m){if(Math.abs(A.t-o.t)>864e5)continue;if(_jac(A.b,o.b)+([...A.n].some(v=>o.n.has(v))?.12:0)>=.34)ok++}
+        const r=ok/g.m.length;if(r>=.5&&r>bs){bs=r;best=g}}
+      if(best)best.m.push(o);else gs.push({topic:x.topic,m:[o]})}
+    return gs.map(g=>g.m.map(o=>o.x))}
   function drawNews(){
     const all=D.news[$("month").value]||[];const counts={};all.forEach(x=>counts[x.topic]=(counts[x.topic]||0)+1);
     $("topics").innerHTML=["전체",...Object.keys(TC).filter(t=>counts[t])].map(t=>`<button class="chip ${t===topic?"on":""}" data-t="${esc(t)}">${t==="전체"?"":`<i style="background:${tcol(t)}"></i>`}${esc(t)}<small>${t==="전체"?all.length:counts[t]}</small></button>`).join("");
     $("topics").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{topic=b.dataset.t;shown=24;drawNews()});
     const base=filtered();drawTimeline(base);
     const items=base.filter(x=>!day||x.date===day).sort((a,b)=>b.date.localeCompare(a.date));
-    $("news").innerHTML=items.length?items.slice(0,shown).map(x=>`<a class="ncard" style="--tc:${tcol(x.topic)}" href="${/^https?:\/\//.test(x.link)?esc(x.link):"#"}" target="_blank" rel="noopener">
+    const groups=groupSimilar(items);const href=l=>/^https?:\/\//.test(l)?esc(l):"#";
+    $("news").innerHTML=groups.length?groups.slice(0,shown).map(g=>{const x=g[0],rest=g.slice(1);
+      return `<div class="ncard${rest.length?" stack":""}" style="--tc:${tcol(x.topic)}"><a class="hit" href="${href(x.link)}" target="_blank" rel="noopener" aria-label="${esc(x.title)}"></a>
         <div class="top"><b>${esc(x.press||"")}</b><span class="num">${esc(x.date.slice(5).replace("-","."))}</span></div>
-        <div class="ti">${esc(x.title)}</div><div class="tg"><i></i>${esc(x.topic)}</div></a>`).join("")
+        <div class="ti">${esc(x.title)}</div>
+        <div class="ft"><span class="tg"><i></i>${esc(x.topic)}</span>${rest.length?`<button class="sim" type="button">비슷한 기사 ${rest.length}건 ▾</button>`:""}</div>
+        ${rest.length?`<div class="sims">${rest.map(y=>`<a href="${href(y.link)}" target="_blank" rel="noopener"><b>${esc(y.press||"")}</b><span>${esc(y.title)}</span></a>`).join("")}</div>`:""}</div>`}).join("")
       :'<p class="empty" style="grid-column:1/-1">이 조건에 맞는 기사가 없어요.</p>';
-    $("more").hidden=items.length<=shown;$("more").textContent=`더 보기 (${items.length-shown}건 남음)`;
+    $("news").querySelectorAll(".sim").forEach(b=>b.onclick=()=>{const c=b.closest(".ncard");c.classList.toggle("open");b.textContent=b.textContent.replace(/[▾▴]/,c.classList.contains("open")?"▴":"▾")});
+    $("grpNote").textContent=items.length?`기사 ${items.length}건 · 같은 소식끼리 묶어 ${groups.length}묶음`:"";
+    $("more").hidden=groups.length<=shown;$("more").textContent=`더 보기 (${groups.length-shown}묶음 남음)`;
   }
   $("tlReset").onclick=()=>{day=null;drawNews()};
   $("more").onclick=()=>{shown+=24;drawNews()};
