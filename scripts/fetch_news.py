@@ -19,7 +19,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from series import NEWS_TOPICS  # noqa: E402
+from series import NEWS_MUST, NEWS_TOPICS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "data" / "news"
@@ -57,6 +57,8 @@ def main():
                     if when < since:
                         old = True
                         continue
+                    if not re.search(NEWS_MUST[topic], clean(it["title"])):
+                        continue  # 제목에 지표 이름이 없는 기사는 버림
                     link = it.get("originallink") or it["link"]
                     found.setdefault(link, {"topic": topic, "date": when.strftime("%Y-%m-%d"),
                                             "title": clean(it["title"]), "link": link})

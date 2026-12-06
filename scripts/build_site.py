@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from series import SERIES  # noqa: E402
+from series import NEWS_MUST, PRESS, SERIES  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -41,14 +41,20 @@ def main():
     news = {}
     for p in sorted((ROOT / "data" / "news").glob("*.json")):
         doc = json.loads(p.read_text())
-        news[doc["month"]] = doc["items"]
+        items = []
+        for x in doc["items"]:
+            if not re.search(NEWS_MUST.get(x["topic"], "."), x["title"]):
+                continue  # 화면에는 제목에 지표 이름이 들어간 기사만
+            host = re.sub(r"^(www|m)\.", "", x["link"].split("/")[2]) if "://" in x["link"] else ""
+            items.append({**x, "press": PRESS.get(host, host)})
+        news[doc["month"]] = items
 
     reports = []
     for p in sorted((ROOT / "reports").glob("[0-9][0-9][0-9][0-9]-[0-9][0-9].md"), reverse=True):
         text = p.read_text()
         title = re.search(r"^#\s+(.+)$", text, re.M)
         reports.append({"month": p.stem, "title": title.group(1) if title else p.stem,
-                        "path": f"reports/{p.stem}.html"})
+                        "path": f"reports/{p.name}"})
         (ROOT / "docs" / "reports").mkdir(parents=True, exist_ok=True)
         (ROOT / "docs" / "reports" / p.name).write_text(text)
 
